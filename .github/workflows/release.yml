@@ -1,0 +1,74 @@
+name: Release
+
+# Builds Sonari from a commit of euserdeon/mako and leaves a draft release here.
+# Nothing is public until the draft is published by hand. Once it is, every Sonari that people have
+# finds it: the files' names and the tag are what they look for, so they never change.
+#
+# Needs the secret SONARI_UPDATE_KEY, the private half of the key that scripts/sonari-update-key.ps1
+# of Mako makes.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, as in shell/sonari-bin/Cargo.toml of that commit (e.g. 1.0.1)"
+        required: true
+      mako_commit:
+        description: "Full commit SHA of euserdeon/mako to build"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and draft the release
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      MAKO_COMMIT: ${{ inputs.mako_commit }}
+    steps:
+      - name: Check the inputs
+        shell: pwsh
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Not a version: use 1.0.1" }
+          if ($env:MAKO_COMMIT -notmatch '^[0-9a-f]{40}$') { throw "Not a full commit SHA" }
+
+      - uses: actions/checkout@v7
+        with:
+          repository: euserdeon/mako
+          ref: ${{ inputs.mako_commit }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "NSIS did not install" }
+          }
+
+      - name: Build
+        env:
+          # The C runtime goes inside, so no Visual C++ package is needed.
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo build --release --locked -p sonari-bin
+
+      - name: Package and sign
+        shell: pwsh
+        env:
+          # Only this step has it.
+          SONARI_UPDATE_KEY: ${{ secrets.SONARI_UPDATE_KEY }}
+        run: ./scripts/package-sonari.ps1 -Version $env:VERSION -Commit $env:MAKO_COMMIT -Program target/release/mako-sonari.exe -OutputDir out
+
+      - name: Draft the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $files = "Sonari-Setup.exe", "mako-sonari.exe", "sonari-update.json", "SHA256SUMS.txt" | ForEach-Object { "out/sonari-$env:VERSION/$_" }
+          "Built from [this commit of Mako](https://github.com/euserdeon/mako/tree/$env:MAKO_COMMIT)." | Set-Content out/notes.md
+          gh release create "v$env:VERSION" --draft --title "Sonari $env:VERSION" --notes-file out/notes.md @files
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
