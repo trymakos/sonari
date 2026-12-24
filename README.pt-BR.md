@@ -35,7 +35,7 @@ Ele é da família do [Mako 27 Carina](https://github.com/trymakos/mako), que le
 endereço mostra quais rastreadores ficaram de fora, e o Relatório de Privacidade soma tudo. O relatório fica no seu
 computador.
 
-**Abas do seu jeito.** Separadas, compactas, em gotas numa ilha de vidro, na barra lateral ou numa visão geral. Puxe uma
+**Abas do seu jeito.** Separadas, compactas, na vertical, em gotas numa ilha de vidro, na barra lateral ou numa visão geral. Puxe uma
 aba para dar a ela uma janela própria, ou solte em outra janela. A página continua, sem carregar de novo.
 
 <table>
@@ -68,6 +68,8 @@ da NASA ou a imagem que preferir.
 - **Downloads em partes:** arquivos de 10 MB ou mais chegam em até oito partes ao mesmo tempo, nos sites que permitem. É
   mais rápido onde o site limita cada conexão; nos outros, a velocidade é a de sempre. Dá para pausar, fechar o Sonari e
   retomar de onde parou.
+- **Perfis** para o trabalho, a escola e a casa, cada um com seus próprios cookies, histórico, Favoritos e extensões.
+- **Picture in Picture:** o botão direito num vídeo o deixa numa janelinha por cima de tudo e muda a velocidade e as legendas.
 - **Extensões do Chrome,** instaladas pela Chrome Web Store.
 - **Favoritos com pastas:** na barra, na barra lateral, na Página Inicial e numa página só deles.
 - **Leitor:** só o artigo, sem o que fica em volta.

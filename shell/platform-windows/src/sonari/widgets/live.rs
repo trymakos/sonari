@@ -413,7 +413,8 @@ impl SonariApp {
     /// What it shows with the widgets of `board`, or as Sonari lays it out by itself.
     pub(super) fn start_data_of(&self, board: Option<&StartBoard>) -> StartData {
         let mut data = StartData {
-            favorites: self.favorites(usize::MAX),
+            favorites: self.start_favorites(),
+            favorites_title: self.profile_told().map(|name| fill(self.strings().start_favorites_of, &[&name])),
             shortcut: !self.private,
             credit: self.space_behind(),
             ..StartData::default()

@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use mako_chrome::TrafficLightRasterCache;
+use mako_chrome::{TrafficLightRasterCache, TrafficLightsLayout};
 use mako_ui::canvas::{Canvas, ClipRect};
 use mako_ui::color::with_alpha;
 use mako_ui::cupertino as cup;
@@ -159,6 +159,10 @@ pub(super) struct Scene {
     pub(super) fitted: super::glass::Fitted,
     /// The symbols of the panels that open over the page.
     pub(super) symbols: super::menu_marks::PanelMarks,
+    /// The sections of the settings.
+    pub(super) pane_marks: super::pane_marks::PaneMarks,
+    /// The symbols of the profiles.
+    pub(super) profile_marks: super::profile_marks::ProfileMarks,
     pub(super) icons: ToolbarIconAtlas,
     /// The lock before the address, where the site panel opens, as last drawn; and whether the
     /// pointer is on it.
@@ -179,13 +183,16 @@ pub(super) struct Scene {
     pub(super) island: Option<IslandGlass>,
     /// The sidebar button's, Back and Forward's and the Tab Group's capsules, kept to be moved while
     /// the sidebar slides.
-    moving: [Option<MovingCapsule>; 3],
+    moving: [Option<MovingCapsule>; 4],
 }
+
+/// What a toolbar capsule is made of: its glass, and what that is full of when it is not itself.
+type Shell = (GlassProfile, Option<u32>);
 
 /// A toolbar capsule's glass over the toolbar's colours, its margin round it, and what it was
 /// drawn for (its size and height in the toolbar, not its place across).
 struct MovingCapsule {
-    key: (u32, u32, u32, (u32, u32), GlassProfile, bool),
+    key: (u32, u32, u32, (u32, u32), Shell, bool),
     margin: usize,
     width: usize,
     height: usize,
@@ -216,8 +223,10 @@ struct BaseKey {
     width: f32,
     height: f32,
     toolbar_x: f32,
-    capsules: [RectF; 6],
+    capsules: [RectF; 7],
     colours: (u32, u32),
+    /// What its capsules are full of in the place of glass, over a profile's Start Page.
+    full: Option<u32>,
     glass: GlassProfile,
     dark: bool,
     private: bool,
@@ -227,6 +236,8 @@ struct BaseKey {
     /// Whether Back and Forward's capsule is in it (it is not while the sidebar slides, which
     /// moves it every frame).
     nav: bool,
+    /// The sidebar slides: the Home button's capsule moves too.
+    sliding: bool,
 }
 
 struct Base {
@@ -252,9 +263,12 @@ fn base_pixels(layout: &Layout, key: &BaseKey, palette: &Palette) -> Vec<u32> {
     if key.nav {
         shells.push(layout.nav_group);
     }
+    if !key.sliding {
+        shells.extend(layout.home);
+    }
     if key.sidebar_button {
         shells.push(layout.sidebar_button);
-        shells.extend(layout.start.group);
+        shells.extend(layout.start.group.filter(|_| key.capsules[1].width > 0.0));
     }
     if !key.private && layout.compact_row.is_none() {
         // The Smart Search field is the Finder's search field: a quiet fill and a hairline, no
@@ -262,7 +276,7 @@ fn base_pixels(layout: &Layout, key: &BaseKey, palette: &Palette) -> Vec<u32> {
         shells.push(layout.address);
     }
     for rect in shells {
-        glass_shell(&mut c, rect, palette, key.glass, s);
+        shell(&mut c, rect, palette, (key.glass, key.full), s);
     }
     pixels
 }
@@ -308,6 +322,8 @@ impl Scene {
             marks: ToolbarMarks::default(),
             fitted: super::glass::Fitted::default(),
             symbols: Default::default(),
+            pane_marks: Default::default(),
+            profile_marks: Default::default(),
             icons: ToolbarIconAtlas::default(),
             site_chip: None,
             site_chip_hover: false,
@@ -318,7 +334,7 @@ impl Scene {
             permit_hover: None,
             base: None,
             island: None,
-            moving: [None, None, None],
+            moving: [None, None, None, None],
         }
     }
 
@@ -368,6 +384,15 @@ impl Scene {
     }
 
     /// The chrome above the page (toolbar, Favorites bar, tab bar).
+    /// The window's own buttons, where there is no toolbar round them.
+    pub(super) fn draw_lights(&mut self, canvas: &mut Canvas<'_>, at: &TrafficLightsLayout, lights: &Lights, palette: &Palette) {
+        if super::win_buttons::are_windows(at) {
+            super::win_buttons::draw(canvas, at, &lights.state, palette);
+        } else {
+            draw_traffic_lights(canvas, at, lights, palette, &mut self.lights_cache);
+        }
+    }
+
     pub(super) fn draw_chrome(
         &mut self,
         canvas: &mut Canvas<'_>,
@@ -385,7 +410,13 @@ impl Scene {
         // bars under it are drawn here.
         let band = RectF::new(layout.toolbar.x, 0.0, layout.width - layout.toolbar.x, layout.chrome.height);
         let at_rest = |hit| view.buttons.motion(hit) == Default::default();
-        let sidebar_still = at_rest(Hit::Sidebar) && at_rest(Hit::TabGroups) && layout.sidebar.is_none() && !view.sliding;
+        // A profile's capsule in its colour is drawn with what is on it, and lights on its own.
+        let front = view.lights.state.focused;
+        let coloured = layout.start.symbol && view.start.capsule(palette, front).is_some();
+        let group = layout.start.group.filter(|_| !coloured);
+        let sidebar_still = at_rest(Hit::Sidebar) && (coloured || at_rest(Hit::TabGroups)) && layout.sidebar.is_none() && !view.sliding;
+        let full = view.start.face.and_then(|face| face.shell());
+        let glass = (view.glass, full);
         // While the sidebar slides the capsules at the start move every frame: the kept part holds
         // only what stays (the field, the buttons at the end), and those two are drawn live, so
         // the toolbar's glass is not drawn whole again each frame.
@@ -393,44 +424,47 @@ impl Scene {
         // Compact's field is a tab, drawn with the others; its arrows may not be there.
         let field = if layout.compact_row.is_some() { RectF::default() } else { layout.address };
         let arrows = layout.nav_group.width > 0.0;
+        let home = layout.home.unwrap_or_default();
         let key = BaseKey {
             width: layout.width,
             height: layout.toolbar.height,
             toolbar_x: if view.sliding { 0.0 } else { layout.toolbar.x },
             capsules: if view.sliding {
-                [RectF::default(), RectF::default(), RectF::default(), shield, field, layout.actions_group]
+                [RectF::default(), RectF::default(), RectF::default(), RectF::default(), shield, field, layout.actions_group]
             } else {
-                [layout.sidebar_button, layout.start.group.unwrap_or_default(), layout.nav_group, shield, field, layout.actions_group]
+                [layout.sidebar_button, group.unwrap_or_default(), layout.nav_group, home, shield, field, layout.actions_group]
             },
             colours: (top, bottom),
+            full,
             glass: view.glass,
             dark,
             private: view.private,
             sidebar_button: sidebar_still,
             nav: !view.sliding && arrows,
+            sliding: view.sliding,
         };
         self.draw_base(canvas, layout, key, palette, layout.toolbar.x);
         if view.sliding && arrows {
-            self.moving_capsule(canvas, 1, layout.nav_group, layout.toolbar.height, (top, bottom), view.glass, palette, s, 1.0);
+            self.moving_capsule(canvas, 1, layout.nav_group, layout.toolbar.height, (top, bottom), glass, palette, s, 1.0);
+        }
+        if let Some(home) = layout.home.filter(|_| view.sliding) {
+            self.moving_capsule(canvas, 3, home, layout.toolbar.height, (top, bottom), glass, palette, s, 1.0);
         }
         if band.height > layout.toolbar.height {
             let below = RectF::new(band.x, layout.toolbar.height, band.width, band.height - layout.toolbar.height);
             canvas.fill_rounded_gradient(below, 0.0, bottom, bottom);
         }
-        let line = s.round().max(1.0);
-        canvas.fill_rect(
-            RectF::new(band.x, layout.chrome.bottom() - line, band.width, line),
-            with_alpha(palette.separator, if view.tint.is_some() { 0.5 } else { 1.0 }),
-        );
+        // A profile's Start Page and the toolbar are one, with no line between them.
+        if !view.start.face.is_some_and(|face| face.over_page) {
+            let line = s.round().max(1.0);
+            canvas.fill_rect(
+                RectF::new(band.x, layout.chrome.bottom() - line, band.width, line),
+                with_alpha(palette.separator, if view.tint.is_some() { 0.5 } else { 1.0 }),
+            );
+        }
 
         if canvas.is_visible(inflate(layout.toolbar, 8.0 * s)) {
-            draw_traffic_lights(
-                canvas,
-                &layout.lights,
-                &view.lights,
-                palette,
-                &mut self.lights_cache,
-            );
+            self.draw_lights(canvas, &layout.lights, &view.lights, palette);
             let tab = view.tabs.active();
             // The sidebar button and the Tab Groups' arrow: at rest their glass is in the cached
             // part, and as the sidebar opens it goes.
@@ -440,19 +474,18 @@ impl Scene {
                 let shared = layout.start.group.is_none();
                 let press = |hit| view.buttons.motion(hit).press.clamp(-0.3, 1.2);
                 let own = if shared && press(Hit::TabGroups).abs() > press(Hit::Sidebar).abs() { press(Hit::TabGroups) } else { press(Hit::Sidebar) };
-                for (n, rect, press) in [(0, Some(layout.sidebar_button), own), (2, layout.start.group, press(Hit::TabGroups))] {
+                for (n, rect, press) in [(0, Some(layout.sidebar_button), own), (2, group, press(Hit::TabGroups))] {
                     let Some(rect) = rect else {
                         continue;
                     };
                     let grow = press * 1.5 * s;
                     if grow.abs() < 0.01 {
-                        self.moving_capsule(canvas, n, rect, layout.toolbar.height, (top, bottom), view.glass, palette, s, glassy);
+                        self.moving_capsule(canvas, n, rect, layout.toolbar.height, (top, bottom), glass, palette, s, glassy);
                     } else {
-                        glass_shell(canvas, inflate(rect, grow), palette, view.glass, s);
+                        shell(canvas, inflate(rect, grow), palette, glass, s);
                     }
                 }
             }
-            let front = view.lights.state.focused;
             let ink = |weight: Weight, enabled: bool| super::glass::ink(palette.dark, weight, enabled, front);
             self.draw_start_buttons(canvas, layout, view, palette);
             let (back, forward) = view.history;
@@ -470,6 +503,9 @@ impl Scene {
                     (layout.back, Icon::Back, Hit::Back, ink(Weight::Soft, back), back),
                     (layout.forward, Icon::Forward, Hit::Forward, ink(Weight::Soft, forward), forward),
                 ]);
+            }
+            if let Some(rect) = layout.home {
+                self.glass_group(canvas, view, palette, s, &[(rect, Icon::Home, Hit::Home, ink(Weight::Soft, true), true)]);
             }
             let real = tab.is_some_and(|t| !is_own_page(&t.url));
             let mut items = Vec::with_capacity(4);
@@ -548,7 +584,7 @@ impl Scene {
     /// not the toolbar's own colour (the glass, its shadow) is copied, so it never wipes what is
     /// beside it. `shown` is how much of it there is.
     #[allow(clippy::too_many_arguments)]
-    fn moving_capsule(&mut self, canvas: &mut Canvas<'_>, n: usize, rect: RectF, band_h: f32, colours: (u32, u32), glass: GlassProfile, palette: &Palette, s: f32, shown: f32) {
+    fn moving_capsule(&mut self, canvas: &mut Canvas<'_>, n: usize, rect: RectF, band_h: f32, colours: (u32, u32), glass: Shell, palette: &Palette, s: f32, shown: f32) {
         let (w, h) = (rect.width.round() as u32, rect.height.round() as u32);
         let key = (w, h, rect.y.round() as u32, colours, glass, palette.dark);
         if self.moving[n].as_ref().is_none_or(|c| c.key != key) {
@@ -570,7 +606,7 @@ impl Scene {
                     }
                 }
                 let at = RectF::new(margin as f32, margin as f32, w as f32, h as f32);
-                glass_shell(&mut c, at, palette, glass, s);
+                shell(&mut c, at, palette, glass, s);
             }
             self.moving[n] = Some(MovingCapsule { key, margin, width, height, pixels });
         }
@@ -921,7 +957,7 @@ impl Scene {
     /// A permission's mark, `size` across: camera, microphone and location drawn here, the rest
     /// from the symbol font; a slash across it when it was refused.
     #[allow(clippy::too_many_arguments)]
-    fn permit_icon(&mut self, canvas: &mut Canvas<'_>, kind: PermissionKind, denied: bool, cx: f32, cy: f32, size: f32, ink: u32) {
+    pub(super) fn permit_icon(&mut self, canvas: &mut Canvas<'_>, kind: PermissionKind, denied: bool, cx: f32, cy: f32, size: f32, ink: u32) {
         let z = size;
         let glyph = match kind {
             PermissionKind::Camera => {
@@ -954,6 +990,7 @@ impl Scene {
             PermissionKind::FileEditing => Some(cup::PENCIL),
             PermissionKind::Midi => Some(cup::MUSIC_NOTE),
             PermissionKind::WindowManagement => Some(cup::MACWINDOW),
+            PermissionKind::Screen => Some(cup::TV),
             PermissionKind::LocalFonts => Some(cup::DOC),
             PermissionKind::Sensors => Some(cup::VIEWFINDER),
         };
@@ -1116,6 +1153,14 @@ fn below(y: f32) -> ClipRect {
 }
 
 /// A toolbar capsule with the Finder's glass.
+/// A capsule of the toolbar: of glass, or full of a colour over a profile's page.
+fn shell(canvas: &mut Canvas<'_>, rect: RectF, palette: &Palette, (glass, full): Shell, s: f32) {
+    match full {
+        Some(fill) => super::glass::full(canvas, rect, fill, 1.0),
+        None => glass_shell(canvas, rect, palette, glass, s),
+    }
+}
+
 fn glass_shell(canvas: &mut Canvas<'_>, rect: RectF, palette: &Palette, glass: GlassProfile, s: f32) {
     super::glass::draw(canvas, rect, rect.height * 0.5, glass, palette.dark, s);
 }
@@ -1206,8 +1251,10 @@ mod bench {
                 downloads: false,
                 slide: None,
                 extensions: false,
+                home: false,
                 favorites_button: false,
                 privacy_button: false,
+                buttons: Default::default(),
                 drops: &drops,
             });
             let second = layout.drops.iter().find(|d| !d.pill && !d.pinned).unwrap();
@@ -1399,8 +1446,10 @@ mod bench {
                 downloads: false,
                 slide: None,
                 extensions: false,
+                home: false,
                 favorites_button: false,
                 privacy_button: false,
+                buttons: Default::default(),
                 drops: &[],
             });
             let band = (lay(&tabs).chrome.bottom() + 6.0 * scale) as u32;
@@ -1566,8 +1615,10 @@ mod bench {
             downloads: true,
             slide: None,
             extensions: true,
+            home: false,
             favorites_button: false,
             privacy_button: false,
+            buttons: Default::default(),
             drops: &[],
         });
         for (dark, from, others) in [
@@ -1579,13 +1630,15 @@ mod bench {
                 width: layout.width,
                 height: layout.toolbar.height,
                 toolbar_x: 0.0,
-                capsules: [layout.sidebar_button, RectF::default(), layout.nav_group, RectF::default(), layout.address, layout.actions_group],
+                capsules: [layout.sidebar_button, RectF::default(), layout.nav_group, RectF::default(), RectF::default(), layout.address, layout.actions_group],
                 colours: (colour, colour),
                 glass: GlassProfile::default(),
+                full: None,
                 dark,
                 private: false,
                 sidebar_button: true,
                 nav: true,
+                sliding: false,
             };
             let far = far_from(from);
             let tones = [(from, base_pixels(&layout, &key(from), &palette)), (far, base_pixels(&layout, &key(far), &palette))];
@@ -1640,8 +1693,10 @@ mod bench {
                     downloads: false,
                     slide: Some(super::super::transitions::Slide { sidebar: open, strip: 1.0, favorites: 0.0 }),
                     extensions: false,
+                    home: false,
                     favorites_button: false,
                     privacy_button: false,
+                    buttons: Default::default(),
                     drops: &[],
                 });
                 let view = View {
@@ -1731,8 +1786,10 @@ mod bench {
                 downloads: false,
                 slide: None,
                 extensions: false,
+                home: false,
                 favorites_button: false,
                 privacy_button: false,
+                buttons: Default::default(),
                 drops: &[],
             });
             let asleep = std::collections::HashSet::new();

@@ -16,6 +16,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use shell_core::i18n::fill;
 use shell_core::sonari::display_address;
 use shell_core::sonari::settings::TabLayout;
 use shell_ui::RectF;
@@ -390,7 +391,6 @@ impl SonariApp {
             || self.privacy.panel_open()
             || self.privacy.report_open()
             || self.welcome.open()
-            || self.controls.listing()
             || self.arranging()
             || self.front_sheet().is_some()
             || self.pending_menu.is_some()
@@ -435,10 +435,15 @@ impl SonariApp {
                 Hit::Tab(_) | Hit::TabClose(_) | Hit::TabAudio(_) if self.settings().tab_layout != TabLayout::Compact => return None,
                 Hit::Sidebar if self.settings().sidebar => t.tip_sidebar_hide,
                 Hit::Sidebar => t.tip_sidebar_show,
-                Hit::TabGroups => t.groups_title,
+                // With a group in front the capsule has its name, and this is where the profile's is.
+                Hit::TabGroups => match self.profile_told() {
+                    Some(name) => return Some(fill(t.tip_profile, &[&name])),
+                    None => t.groups_title,
+                },
                 Hit::AddGroup => t.groups_add,
                 Hit::Back => t.tip_back,
                 Hit::Forward => t.tip_forward,
+                Hit::Home => t.tip_home,
                 Hit::PageMenu => t.tip_page_menu,
                 Hit::Reload if self.tabs.active().is_some_and(|tab| tab.loading) => t.tip_stop,
                 Hit::Reload => t.tip_reload,

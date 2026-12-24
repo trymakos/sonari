@@ -34,7 +34,7 @@ It comes from the family of [Mako 27 Carina](https://github.com/trymakos/mako), 
 **Security from the first page.** Ads and trackers are blocked without installing anything. The shield beside the
 address shows which trackers were kept out, and the Privacy Report adds them up. The report stays on your computer.
 
-**Tabs your way.** Separate, compact, as drops on a glass island, in the sidebar or in an overview. Pull a tab off
+**Tabs your way.** Separate, compact, vertical, as drops on a glass island, in the sidebar or in an overview. Pull a tab off
 to give it a window of its own, or drop it on another window. The page goes on without loading again.
 
 <table>
@@ -67,6 +67,8 @@ library, or any picture you like.
 - **Downloads in parts:** files of 10 MB or more come in up to eight pieces at once, on websites that allow it. That is
   faster where the website limits each connection, and the usual speed elsewhere. Pause, close Sonari, and resume
   where it stopped.
+- **Profiles** for work, school and home, each with its own cookies, history, Favorites and extensions.
+- **Picture in Picture:** a right click on a video keeps it in a small window over everything, and changes its speed and subtitles.
 - **Chrome extensions,** installed from the Chrome Web Store.
 - **Favorites with folders:** in the bar, the sidebar, the Start Page and a page of their own.
 - **Reader:** the article alone, without what is around it.
