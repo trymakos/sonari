@@ -27,7 +27,7 @@
 O Sonari desenha a própria janela, as abas, os menus e as páginas dele. Os sites rodam no WebView2, o motor Chromium que
 o Windows 11 já tem e mantém atualizado. Por isso o download tem só alguns megabytes.
 
-Ele é da família do [Mako 27 Carina](https://github.com/euserdeon/mako), que leva o nome da Nebulosa Carina, e funciona sozinho.
+Ele é da família do [Mako 27 Carina](https://github.com/trymakos/mako), que leva o nome da Nebulosa Carina, e funciona sozinho.
 
 ## O que ele faz
 
@@ -72,7 +72,8 @@ da NASA ou a imagem que preferir.
 - **Favoritos com pastas:** na barra, na barra lateral, na Página Inicial e numa página só deles.
 - **Leitor:** só o artigo, sem o que fica em volta.
 - **Senhas** guardadas no seu PC, protegidas pela sua conta do Windows.
-- **Importação** do Chrome, Edge, Brave, Vivaldi, Opera e Firefox.
+- **Importação** de abas abertas, favoritos, histórico e senhas do Chrome, Edge, Brave, Vivaldi, Opera e Firefox.
+- **O que você fechou volta** com `Ctrl+Shift+T`, mesmo depois de desligar o PC. Ou deixe suas abas prontas sempre que o Sonari abrir.
 - **Claro e escuro,** em português, inglês, espanhol, francês, alemão e italiano.
 
 ## Instalar
@@ -116,7 +117,7 @@ Está todo aqui, em Rust:
 | [`installer`](installer), [`scripts`](scripts) | O instalador, e como uma versão é montada e assinada |
 
 O vidro, os menus, os textos em cada língua e o desenho são os mesmos do
-[Mako](https://github.com/euserdeon/mako), um shell para o Windows 11, e ficam lá. Para compilar o Sonari, com Git, Rust e as ferramentas de C++
+[Mako](https://github.com/trymakos/mako), um shell para o Windows 11, e ficam lá. Para compilar o Sonari, com Git, Rust e as ferramentas de C++
 do Visual Studio:
 
 ```powershell

@@ -2,7 +2,7 @@
 .SYNOPSIS
   Builds Sonari from the code in this repository.
 .DESCRIPTION
-  Sonari's window, glass and menus are Mako's. This fetches Mako (https://github.com/euserdeon/mako) at the
+  Sonari's window, glass and menus are Mako's. This fetches Mako (https://github.com/trymakos/mako) at the
   commit in MAKO_COMMIT into the folder .mako, puts the code of this repository in it and builds there.
   It needs Git and Rust (https://rustup.rs) with the Visual Studio C++ build tools.
 .EXAMPLE
@@ -18,7 +18,7 @@ $commit = (Get-Content (Join-Path $PSScriptRoot "MAKO_COMMIT") -Raw).Trim()
 
 if (-not (Test-Path (Join-Path $mako ".git"))) {
     git init --quiet $mako
-    git -C $mako remote add origin https://github.com/euserdeon/mako
+    git -C $mako remote add origin https://github.com/trymakos/mako
 }
 git -C $mako rev-parse --quiet --verify "$commit^{commit}" | Out-Null
 if ($LASTEXITCODE) {

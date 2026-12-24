@@ -27,7 +27,7 @@
 Sonari draws its own window, tabs, menus and pages. Websites run on WebView2, the Chromium engine that
 Windows 11 already has and keeps up to date, so the download is only a few megabytes.
 
-It comes from the family of [Mako 27 Carina](https://github.com/euserdeon/mako), named after the Carina Nebula, and works on its own.
+It comes from the family of [Mako 27 Carina](https://github.com/trymakos/mako), named after the Carina Nebula, and works on its own.
 
 ## What it does
 
@@ -71,7 +71,8 @@ library, or any picture you like.
 - **Favorites with folders:** in the bar, the sidebar, the Start Page and a page of their own.
 - **Reader:** the article alone, without what is around it.
 - **Passwords** kept on your PC, sealed with your Windows account.
-- **Import** from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
+- **Import** open tabs, favorites, history and passwords from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
+- **What you closed comes back** with `Ctrl+Shift+T`, even after you turned off the PC. Or have your tabs there every time Sonari opens.
 - **Light and dark,** in English, Portuguese, Spanish, French, German and Italian.
 
 ## Install
@@ -115,7 +116,7 @@ It is all here, and it is Rust:
 | [`installer`](installer), [`scripts`](scripts) | The installer, and how a version is packed and signed |
 
 The glass, the menus, the text in each language and the drawing are shared with
-[Mako](https://github.com/euserdeon/mako), a desktop shell for Windows 11, and stay there. To build Sonari, with Git, Rust and the Visual
+[Mako](https://github.com/trymakos/mako), a desktop shell for Windows 11, and stay there. To build Sonari, with Git, Rust and the Visual
 Studio C++ build tools:
 
 ```powershell
