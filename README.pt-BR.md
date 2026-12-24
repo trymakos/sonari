@@ -106,17 +106,26 @@ mostraria.
 
 ## Código-fonte
 
-O Sonari faz parte do [Mako](https://github.com/euserdeon/mako), um shell para o Windows 11, e o código fica lá. Aqui ficam os downloads e as issues.
-Cada versão diz de qual commit saiu. Você não precisa do resto do Mako para usar o Sonari.
+Está todo aqui, em Rust:
 
-Para compilar, use o commit que está na versão:
+| Pasta | O que tem |
+| --- | --- |
+| [`shell/platform-windows/src/sonari`](shell/platform-windows/src/sonari) | O navegador: janela, abas, páginas, menus, ajustes, downloads e bloqueador de anúncios |
+| [`shell/shell-core/src/sonari`](shell/shell-core/src/sonari) | O que não depende do Windows: histórico, favoritos, senhas, Grupos de Abas, Leitor |
+| [`shell/sonari-bin`](shell/sonari-bin) | O programa |
+| [`installer`](installer), [`scripts`](scripts) | O instalador, e como uma versão é montada e assinada |
+
+O vidro, os menus, os textos em cada língua e o desenho são os mesmos do
+[Mako](https://github.com/euserdeon/mako), um shell para o Windows 11, e ficam lá. Para compilar o Sonari, com Git, Rust e as ferramentas de C++
+do Visual Studio:
 
 ```powershell
-git clone https://github.com/euserdeon/mako
-cd mako
-git checkout <commit>
-cargo build --release -p sonari-bin
+git clone https://github.com/trymakos/sonari
+cd sonari
+.\build.ps1 -Release
 ```
+
+Ele busca o commit do Mako que combina com este código. Para usar o Sonari, você não precisa do Mako.
 
 ## Licença
 

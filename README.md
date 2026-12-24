@@ -105,18 +105,26 @@ out of it.
 
 ## Source code
 
-Sonari is part of [Mako](https://github.com/euserdeon/mako), a desktop shell for Windows 11, and its code lives there. This repository has the
-downloads and the issues. Each release says which commit it was built from. You do not need the rest of Mako to use
-Sonari.
+It is all here, and it is Rust:
 
-To build it yourself, take the commit named in the release:
+| Folder | What is in it |
+| --- | --- |
+| [`shell/platform-windows/src/sonari`](shell/platform-windows/src/sonari) | The browser: its window, tabs, pages, menus, settings, downloads and ad blocker |
+| [`shell/shell-core/src/sonari`](shell/shell-core/src/sonari) | What it does without Windows: history, favorites, passwords, Tab Groups, Reader |
+| [`shell/sonari-bin`](shell/sonari-bin) | The program |
+| [`installer`](installer), [`scripts`](scripts) | The installer, and how a version is packed and signed |
+
+The glass, the menus, the text in each language and the drawing are shared with
+[Mako](https://github.com/euserdeon/mako), a desktop shell for Windows 11, and stay there. To build Sonari, with Git, Rust and the Visual
+Studio C++ build tools:
 
 ```powershell
-git clone https://github.com/euserdeon/mako
-cd mako
-git checkout <commit>
-cargo build --release -p sonari-bin
+git clone https://github.com/trymakos/sonari
+cd sonari
+.\build.ps1 -Release
 ```
+
+It fetches the commit of Mako that this code goes with. You do not need Mako to use Sonari.
 
 ## License
 
