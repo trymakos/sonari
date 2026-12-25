@@ -65,12 +65,16 @@ da NASA ou a imagem que preferir.
 
 **E também:**
 
+- **Tradução no seu PC:** leia sites no seu idioma, de graça, com o tradutor do Firefox. Nada do que você lê é enviado a ninguém.
 - **Downloads em partes:** arquivos de 10 MB ou mais chegam em até oito partes ao mesmo tempo, nos sites que permitem. É
   mais rápido onde o site limita cada conexão; nos outros, a velocidade é a de sempre. Dá para pausar, fechar o Sonari e
   retomar de onde parou.
 - **Perfis** para o trabalho, a escola e a casa, cada um com seus próprios cookies, histórico, Favoritos e extensões.
 - **Picture in Picture:** o botão direito num vídeo o deixa numa janelinha por cima de tudo e muda a velocidade e as legendas.
-- **Extensões do Chrome,** instaladas pela Chrome Web Store.
+- **Extensões do Chrome,** instaladas pela Chrome Web Store, cada uma com o próprio botão na barra.
+- **Sites como apps:** qualquer site pode ter janela e ícone próprios, com a mesma conta ou com outra.
+- **Inspetor Web:** o do WebKit, com um modo que mostra a página no tamanho de um celular. Ligue em *Ajustes → Avançado*.
+- **Arquivos do seu PC:** PDF, imagem, vídeo e texto também abrem aqui.
 - **Favoritos com pastas:** na barra, na barra lateral, na Página Inicial e numa página só deles.
 - **Leitor:** só o artigo, sem o que fica em volta.
 - **Senhas** guardadas no seu PC, protegidas pela sua conta do Windows.
@@ -83,7 +87,8 @@ da NASA ou a imagem que preferir.
 1. Baixe o [**Sonari-Setup.exe**](https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe).
 2. Abra. Ele instala o Sonari só para você, sem precisar de administrador.
 
-É preciso ter o Windows 11 de 64 bits.
+É preciso ter o Windows 11 de 64 bits. No Windows 10 (versão 2004 ou mais nova) o Sonari é totalmente experimental: o vidro pode
+faltar ou aparecer errado, e ele pode ficar lento ou fechar sozinho.
 
 > [!NOTE]
 > O Sonari ainda não tem certificado do Windows, então o SmartScreen pode avisar na primeira vez. Escolha
@@ -137,8 +142,13 @@ Ele busca o commit do Mako que combina com este código. Para usar o Sonari, voc
 Anúncios e rastreadores são reconhecidos com a [EasyList e a EasyPrivacy](https://easylist.to), os
 [filtros do uBlock](https://github.com/uBlockOrigin/uAssets) e o
 [filtro espanhol/português do AdGuard](https://github.com/AdguardTeam/AdguardFilters). Os downloads em partes seguem o
-motor do [AB Download Manager](https://github.com/amir1376/ab-download-manager), reescrito em Rust. Os ícones são os
-[Cupertino Icons](https://pub.dev/packages/cupertino_icons).
+motor do [AB Download Manager](https://github.com/amir1376/ab-download-manager), reescrito em Rust. As páginas são traduzidas com
+[o tradutor do Firefox](https://github.com/mozilla/translations), da Mozilla e do Projeto Bergamot
+([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). O Inspetor Web é o do [WebKit](https://webkit.org)
+([avisos dele](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). A letra é a Mako iPanema, feita a partir da
+[Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), e os ícones são os
+[Cupertino Icons](https://pub.dev/packages/cupertino_icons). As fotos que contam as novidades são do
+[Unsplash](https://unsplash.com/license).
 
 A foto atrás da Página Inicial lá em cima é [Penhascos Cósmicos, na Nebulosa Carina](https://webbtelescope.org/contents/media/images/2022/031/01G77PKB8NKR7S8Z6HBXMYATGJ). Imagem: NASA, ESA, CSA,
 STScI. Os sites que aparecem nas fotos são inventados.

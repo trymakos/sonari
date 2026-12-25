@@ -64,12 +64,17 @@ library, or any picture you like.
 
 **And also:**
 
+- **Translation on your PC:** read websites in your language, for free, with the translator of Firefox. Nothing of what you read is
+  sent to anyone.
 - **Downloads in parts:** files of 10 MB or more come in up to eight pieces at once, on websites that allow it. That is
   faster where the website limits each connection, and the usual speed elsewhere. Pause, close Sonari, and resume
   where it stopped.
 - **Profiles** for work, school and home, each with its own cookies, history, Favorites and extensions.
 - **Picture in Picture:** a right click on a video keeps it in a small window over everything, and changes its speed and subtitles.
-- **Chrome extensions,** installed from the Chrome Web Store.
+- **Chrome extensions,** installed from the Chrome Web Store, each with its button in the toolbar.
+- **Websites as apps:** any site can have a window and an icon of its own, with the same account or another.
+- **Web Inspector:** WebKit's own, with a mode that shows a page at the size of a phone. Turn it on in *Settings → Advanced*.
+- **Files of your PC:** PDFs, pictures, videos and text open here too.
 - **Favorites with folders:** in the bar, the sidebar, the Start Page and a page of their own.
 - **Reader:** the article alone, without what is around it.
 - **Passwords** kept on your PC, sealed with your Windows account.
@@ -82,7 +87,8 @@ library, or any picture you like.
 1. Download [**Sonari-Setup.exe**](https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe).
 2. Open it. It installs Sonari for you alone, without administrator rights.
 
-You need Windows 11, 64-bit.
+You need Windows 11, 64-bit. On Windows 10 (version 2004 or newer) Sonari is totally experimental: the glass may be missing or look
+wrong, and it may be slow or close by itself.
 
 > [!NOTE]
 > Sonari does not have a Windows certificate yet, so SmartScreen may show a warning the first time. Choose
@@ -136,8 +142,13 @@ It fetches the commit of Mako that this code goes with. You do not need Mako to 
 Ads and trackers are recognized with [EasyList and EasyPrivacy](https://easylist.to), the
 [uBlock filters](https://github.com/uBlockOrigin/uAssets) and the
 [AdGuard Spanish/Portuguese filter](https://github.com/AdguardTeam/AdguardFilters). The downloads in parts follow the
-engine of [AB Download Manager](https://github.com/amir1376/ab-download-manager), written anew in Rust. The icons are
-[Cupertino Icons](https://pub.dev/packages/cupertino_icons).
+engine of [AB Download Manager](https://github.com/amir1376/ab-download-manager), written anew in Rust. Pages are translated with
+[the translator of Firefox](https://github.com/mozilla/translations), by Mozilla and the Bergamot Project
+([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). The Web Inspector is [WebKit](https://webkit.org)'s
+([its notices](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). The typeface is Mako iPanema, made from
+[Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), and the icons are
+[Cupertino Icons](https://pub.dev/packages/cupertino_icons). The photographs that tell what is new are from
+[Unsplash](https://unsplash.com/license).
 
 The picture behind the Start Page above is [Cosmic Cliffs in the Carina Nebula](https://webbtelescope.org/contents/media/images/2022/031/01G77PKB8NKR7S8Z6HBXMYATGJ). Image: NASA, ESA, CSA, STScI.
 The websites in the pictures are made up.
