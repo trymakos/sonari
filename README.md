@@ -36,6 +36,7 @@ address shows which trackers were kept out, and the Privacy Report adds them up.
 
 **Tabs your way.** Separate, compact, vertical, as drops on a glass island, in the sidebar or in an overview. Pull a tab off
 to give it a window of its own, or drop it on another window. The page goes on without loading again.
+Rest the pointer on a tab to see how much memory it is using.
 
 <table>
   <tr>
@@ -80,7 +81,7 @@ library, or any picture you like.
 - **Passwords** kept on your PC, sealed with your Windows account.
 - **Import** open tabs, favorites, history and passwords from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
 - **What you closed comes back** with `Ctrl+Shift+T`, even after you turned off the PC. Or have your tabs there every time Sonari opens.
-- **Light and dark,** in English, Portuguese, Spanish, French, German and Italian.
+- **Light, dark, and a darker dark that is nearly black,** in English, Portuguese, Spanish, French, German and Italian.
 
 ## Install
 

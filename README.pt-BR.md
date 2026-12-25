@@ -37,6 +37,7 @@ computador.
 
 **Abas do seu jeito.** Separadas, compactas, na vertical, em gotas numa ilha de vidro, na barra lateral ou numa visão geral. Puxe uma
 aba para dar a ela uma janela própria, ou solte em outra janela. A página continua, sem carregar de novo.
+Pare o mouse em uma aba para ver quanta memória ela está usando.
 
 <table>
   <tr>
@@ -80,7 +81,7 @@ da NASA ou a imagem que preferir.
 - **Senhas** guardadas no seu PC, protegidas pela sua conta do Windows.
 - **Importação** de abas abertas, favoritos, histórico e senhas do Chrome, Edge, Brave, Vivaldi, Opera e Firefox.
 - **O que você fechou volta** com `Ctrl+Shift+T`, mesmo depois de desligar o PC. Ou deixe suas abas prontas sempre que o Sonari abrir.
-- **Claro e escuro,** em português, inglês, espanhol, francês, alemão e italiano.
+- **Claro, escuro e um modo mais escuro, quase preto,** em português, inglês, espanhol, francês, alemão e italiano.
 
 ## Instalar
 
