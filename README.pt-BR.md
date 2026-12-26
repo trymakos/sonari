@@ -1,11 +1,15 @@
 <p align="center">
-  <img src="media/icon.png" alt="" width="128">
+  <img src="media/icon.png" alt="" width="112">
 </p>
 
 <h1 align="center">Sonari</h1>
 
 <p align="center">
-  Um navegador para o Windows 11 com interface Liquid Glass, escrito em Rust.
+  Um navegador para o Windows 11, feito de Liquid Glass e escrito em Rust.
+</p>
+
+<p align="center">
+  <a href="https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe"><img src="media/download.pt-BR.png" alt="Baixar o Sonari para Windows" height="48"></a>
 </p>
 
 <p align="center">
@@ -15,73 +19,65 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe"><b>Baixar o Sonari</b></a>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="README.md">Read in English</a>
 </p>
 
 <p align="center">
-  <img src="media/hero.webp" alt="A Página Inicial do Sonari: widgets de vidro sobre a Nebulosa Carina" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/start-dark.webp">
+    <img src="media/start-light.webp" alt="A Página Inicial do Sonari: relógio, data, Favoritos e tarefas, tudo de vidro, sobre uma fotografia" width="100%">
+  </picture>
 </p>
 
-O Sonari desenha a própria janela, as abas, os menus e as páginas dele. Os sites rodam no WebView2, o motor Chromium que
-o Windows 11 já tem e mantém atualizado. Por isso o download tem só alguns megabytes.
-
-Ele é da família do [Mako 27 Carina](https://github.com/trymakos/mako), que leva o nome da Nebulosa Carina, e funciona sozinho.
+O Sonari desenha a própria janela, as abas, os menus e as páginas dele. Os sites rodam no WebView2, o motor Chromium que o
+Windows 11 já tem e mantém atualizado. Por isso o download tem só alguns megabytes.
 
 ## O que ele faz
 
-**Segurança desde a primeira página.** Anúncios e rastreadores são bloqueados sem instalar nada. O escudo ao lado do
-endereço mostra quais rastreadores ficaram de fora, e o Relatório de Privacidade soma tudo. O relatório fica no seu
-computador.
-
-**Abas do seu jeito.** Separadas, compactas, na vertical, em gotas numa ilha de vidro, na barra lateral ou numa visão geral. Puxe uma
-aba para dar a ela uma janela própria, ou solte em outra janela. A página continua, sem carregar de novo.
-Pare o mouse em uma aba para ver quanta memória ela está usando.
-
 <table>
   <tr>
-    <td width="50%"><img src="media/shield.webp" alt="O painel do escudo, com os rastreadores que ficaram fora da página"></td>
-    <td width="50%"><img src="media/drops.webp" alt="Abas em gotas numa ilha de vidro"></td>
+    <td width="50%" valign="top">
+      <img src="media/shield.webp" alt="O painel do escudo sobre uma página, com os rastreadores que ficaram de fora" width="100%">
+      <p><b>Sem anúncios, sem rastreadores</b><br>Bloqueados desde a primeira página, sem instalar nada. O escudo mostra quem ficou de fora, e o relatório fica no seu PC.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/tabs.webp" alt="O cartão de uma aba, com a imagem da página e a memória que ela usa" width="100%">
+      <p><b>Abas do seu jeito</b><br>Em linha, compactas, em gotas ou na barra lateral. Pare o mouse numa delas para ver a página e quanta memória ela usa.</p>
+    </td>
   </tr>
   <tr>
-    <td align="center">O escudo</td>
-    <td align="center">Abas em gotas</td>
+    <td width="50%" valign="top">
+      <img src="media/translate.webp" alt="Uma página em inglês, agora em português, com o cartão da tradução aberto" width="100%">
+      <p><b>Tradução no seu PC</b><br>Leia sites no seu idioma com o tradutor do Firefox. Nada do que você lê é enviado a ninguém.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/extensions.webp" alt="A janelinha de uma extensão, aberta embaixo do botão dela na barra" width="100%">
+      <p><b>Extensões do Chrome</b><br>Instaladas pela Chrome Web Store, cada uma com o próprio botão na barra.</p>
+    </td>
   </tr>
 </table>
 
-**Uma Página Inicial só sua.** São 24 widgets onde você quiser, sobre o seu papel de parede, uma foto do espaço do acervo
-da NASA ou a imagem que preferir.
+### Tudo na barra lateral
 
-<table>
-  <tr>
-    <td width="50%"><img src="media/light.webp" alt="A Página Inicial no tema claro"></td>
-    <td width="50%"><img src="media/dark.webp" alt="A Página Inicial no tema escuro"></td>
-  </tr>
-  <tr>
-    <td align="center">Claro</td>
-    <td align="center">Escuro</td>
-  </tr>
-</table>
+As abas uma embaixo da outra, Grupos de Abas, Favoritos, Lista de Leitura e Histórico. No claro, no escuro ou num modo mais escuro, quase preto.
 
-**E também:**
+<img src="media/sidebar.webp" alt="O Sonari no tema escuro, com as abas, os Grupos de Abas e o que foi salvo na barra lateral" width="100%">
 
-- **Tradução no seu PC:** leia sites no seu idioma, de graça, com o tradutor do Firefox. Nada do que você lê é enviado a ninguém.
-- **Downloads em partes:** arquivos de 10 MB ou mais chegam em até oito partes ao mesmo tempo, nos sites que permitem. É
-  mais rápido onde o site limita cada conexão; nos outros, a velocidade é a de sempre. Dá para pausar, fechar o Sonari e
-  retomar de onde parou.
+### E também
+
+- **Uma Página Inicial só sua:** 24 widgets onde você quiser, sobre o seu papel de parede ou a imagem que preferir.
 - **Perfis** para o trabalho, a escola e a casa, cada um com seus próprios cookies, histórico, Favoritos e extensões.
-- **Picture in Picture:** o botão direito num vídeo o deixa numa janelinha por cima de tudo e muda a velocidade e as legendas.
-- **Extensões do Chrome,** instaladas pela Chrome Web Store, cada uma com o próprio botão na barra.
 - **Sites como apps:** qualquer site pode ter janela e ícone próprios, com a mesma conta ou com outra.
+- **Downloads em partes:** arquivos de 10 MB ou mais chegam em até oito partes ao mesmo tempo, nos sites que permitem. Dá
+  para pausar, fechar o Sonari e retomar de onde parou.
+- **Picture in Picture:** o botão direito num vídeo o deixa numa janelinha por cima de tudo.
 - **Inspetor Web:** o do WebKit, com um modo que mostra a página no tamanho de um celular. Ligue em *Ajustes → Avançado*.
-- **Arquivos do seu PC:** PDF, imagem, vídeo e texto também abrem aqui.
-- **Favoritos com pastas:** na barra, na barra lateral, na Página Inicial e numa página só deles.
 - **Leitor:** só o artigo, sem o que fica em volta.
+- **Arquivos do seu PC:** PDF, imagem, vídeo e texto também abrem aqui.
 - **Senhas** guardadas no seu PC, protegidas pela sua conta do Windows.
 - **Importação** de abas abertas, favoritos, histórico e senhas do Chrome, Edge, Brave, Vivaldi, Opera e Firefox.
-- **O que você fechou volta** com `Ctrl+Shift+T`, mesmo depois de desligar o PC. Ou deixe suas abas prontas sempre que o Sonari abrir.
-- **Claro, escuro e um modo mais escuro, quase preto,** em português, inglês, espanhol, francês, alemão e italiano.
+- **O que você fechou volta** com `Ctrl+Shift+T`, mesmo depois de desligar o PC.
+- **Seis idiomas:** português, inglês, espanhol, francês, alemão e italiano.
 
 ## Instalar
 
@@ -102,7 +98,7 @@ O `mako-sonari.exe` é o programa sozinho, sem instalador: coloque numa pasta qu
 
 Elas chegam sozinhas. O Sonari procura uma versão nova quando abre e uma vez por dia, perguntando ao GitHub qual é a mais
 recente daqui. Ele baixa, confere se ela está assinada com a chave do próprio Sonari e espera você reiniciar: as suas
-janelas e abas voltam. Em *Ajustes → Atualizações* dá para ver como está e desligar.
+janelas e abas voltam. Em *Ajustes → Sobre* dá para ver como está e desligar.
 
 ## Seus dados
 
@@ -148,11 +144,10 @@ motor do [AB Download Manager](https://github.com/amir1376/ab-download-manager),
 ([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). O Inspetor Web é o do [WebKit](https://webkit.org)
 ([avisos dele](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). A letra é a Mako iPanema, feita a partir da
 [Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), e os ícones são os
-[Cupertino Icons](https://pub.dev/packages/cupertino_icons). As fotos que contam as novidades são do
-[Unsplash](https://unsplash.com/license).
+[Cupertino Icons](https://pub.dev/packages/cupertino_icons). As fotografias daqui
+e da página de novidades são do [Unsplash](https://unsplash.com/license).
 
-A foto atrás da Página Inicial lá em cima é [Penhascos Cósmicos, na Nebulosa Carina](https://webbtelescope.org/contents/media/images/2022/031/01G77PKB8NKR7S8Z6HBXMYATGJ). Imagem: NASA, ESA, CSA,
-STScI. Os sites que aparecem nas fotos são inventados.
+Os sites e as extensões que aparecem nas fotos são inventados.
 
 O Sonari é um projeto independente. Não é feito pela Apple, pelo Google, pela Microsoft nem pela NASA, e não tem ligação
 com elas.

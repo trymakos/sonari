@@ -1,11 +1,15 @@
 <p align="center">
-  <img src="media/icon.png" alt="" width="128">
+  <img src="media/icon.png" alt="" width="112">
 </p>
 
 <h1 align="center">Sonari</h1>
 
 <p align="center">
-  A web browser for Windows 11 with a Liquid Glass interface, written in Rust.
+  A web browser for Windows 11, made of Liquid Glass and written in Rust.
+</p>
+
+<p align="center">
+  <a href="https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe"><img src="media/download.png" alt="Download Sonari for Windows" height="48"></a>
 </p>
 
 <p align="center">
@@ -15,73 +19,65 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/trymakos/sonari/releases/latest/download/Sonari-Setup.exe"><b>Download Sonari</b></a>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="README.pt-BR.md">Leia em português</a>
 </p>
 
 <p align="center">
-  <img src="media/hero.webp" alt="Sonari's Start Page: glass widgets over the Carina Nebula" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/start-dark.webp">
+    <img src="media/start-light.webp" alt="Sonari's Start Page: a clock, the date, Favorites and a to-do list, all of glass, over a photograph" width="100%">
+  </picture>
 </p>
 
-Sonari draws its own window, tabs, menus and pages. Websites run on WebView2, the Chromium engine that
-Windows 11 already has and keeps up to date, so the download is only a few megabytes.
-
-It comes from the family of [Mako 27 Carina](https://github.com/trymakos/mako), named after the Carina Nebula, and works on its own.
+Sonari draws its own window, tabs, menus and pages. Websites run on WebView2, the Chromium engine that Windows 11 already
+has and keeps up to date, so the download is only a few megabytes.
 
 ## What it does
 
-**Security from the first page.** Ads and trackers are blocked without installing anything. The shield beside the
-address shows which trackers were kept out, and the Privacy Report adds them up. The report stays on your computer.
-
-**Tabs your way.** Separate, compact, vertical, as drops on a glass island, in the sidebar or in an overview. Pull a tab off
-to give it a window of its own, or drop it on another window. The page goes on without loading again.
-Rest the pointer on a tab to see how much memory it is using.
-
 <table>
   <tr>
-    <td width="50%"><img src="media/shield.webp" alt="The shield's panel, with the trackers kept out of a page"></td>
-    <td width="50%"><img src="media/drops.webp" alt="Tabs as drops on a glass island"></td>
+    <td width="50%" valign="top">
+      <img src="media/shield.webp" alt="The shield's panel over a page, with the trackers that were kept out" width="100%">
+      <p><b>No ads, no trackers</b><br>Blocked from the first page, with nothing to install. The shield shows who was kept out, and the report stays on your PC.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/tabs.webp" alt="The card of a tab, with a picture of its page and the memory it takes" width="100%">
+      <p><b>Tabs your way</b><br>In a row, compact, as drops or down the sidebar. Rest the pointer on one to see its page and how much memory it takes.</p>
+    </td>
   </tr>
   <tr>
-    <td align="center">The shield</td>
-    <td align="center">Tabs as drops</td>
+    <td width="50%" valign="top">
+      <img src="media/translate.webp" alt="A page in English, now in Portuguese, with the translation's card open" width="100%">
+      <p><b>Translation on your PC</b><br>Read websites in your language with the translator of Firefox. Nothing of what you read is sent to anyone.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="media/extensions.webp" alt="The popup of an extension, open under its button in the toolbar" width="100%">
+      <p><b>Chrome extensions</b><br>Installed from the Chrome Web Store, each with its button in the toolbar.</p>
+    </td>
   </tr>
 </table>
 
-**A Start Page of your own.** 24 widgets wherever you put them, over your wallpaper, a picture of space from NASA's
-library, or any picture you like.
+### Everything in the sidebar
 
-<table>
-  <tr>
-    <td width="50%"><img src="media/light.webp" alt="The Start Page in the light theme"></td>
-    <td width="50%"><img src="media/dark.webp" alt="The Start Page in the dark theme"></td>
-  </tr>
-  <tr>
-    <td align="center">Light</td>
-    <td align="center">Dark</td>
-  </tr>
-</table>
+Tabs one under the other, Tab Groups, Favorites, the Reading List and History. In light, dark, or a darker dark that is nearly black.
 
-**And also:**
+<img src="media/sidebar.webp" alt="Sonari in the dark theme, with its tabs, Tab Groups and what was saved in the sidebar" width="100%">
 
-- **Translation on your PC:** read websites in your language, for free, with the translator of Firefox. Nothing of what you read is
-  sent to anyone.
-- **Downloads in parts:** files of 10 MB or more come in up to eight pieces at once, on websites that allow it. That is
-  faster where the website limits each connection, and the usual speed elsewhere. Pause, close Sonari, and resume
-  where it stopped.
+### And also
+
+- **A Start Page of your own:** 24 widgets wherever you put them, over your wallpaper or any picture you like.
 - **Profiles** for work, school and home, each with its own cookies, history, Favorites and extensions.
-- **Picture in Picture:** a right click on a video keeps it in a small window over everything, and changes its speed and subtitles.
-- **Chrome extensions,** installed from the Chrome Web Store, each with its button in the toolbar.
 - **Websites as apps:** any site can have a window and an icon of its own, with the same account or another.
+- **Downloads in parts:** files of 10 MB or more come in up to eight pieces at once, on websites that allow it. Pause, close
+  Sonari, and resume where it stopped.
+- **Picture in Picture:** a right click on a video keeps it in a small window over everything.
 - **Web Inspector:** WebKit's own, with a mode that shows a page at the size of a phone. Turn it on in *Settings → Advanced*.
-- **Files of your PC:** PDFs, pictures, videos and text open here too.
-- **Favorites with folders:** in the bar, the sidebar, the Start Page and a page of their own.
 - **Reader:** the article alone, without what is around it.
+- **Files of your PC:** PDFs, pictures, videos and text open here too.
 - **Passwords** kept on your PC, sealed with your Windows account.
 - **Import** open tabs, favorites, history and passwords from Chrome, Edge, Brave, Vivaldi, Opera and Firefox.
-- **What you closed comes back** with `Ctrl+Shift+T`, even after you turned off the PC. Or have your tabs there every time Sonari opens.
-- **Light, dark, and a darker dark that is nearly black,** in English, Portuguese, Spanish, French, German and Italian.
+- **What you closed comes back** with `Ctrl+Shift+T`, even after you turned off the PC.
+- **Six languages:** English, Portuguese, Spanish, French, German and Italian.
 
 ## Install
 
@@ -102,7 +98,7 @@ There is nothing to install in `mako-sonari.exe`, the program alone: put it in a
 
 They come by themselves. Sonari looks for a new version when it opens and once a day, by asking GitHub for the latest
 release here. It downloads it, checks that it is signed with Sonari's own key, and waits for you to restart: your
-windows and tabs come back. *Settings → Updates* shows how it stands and turns that off.
+windows and tabs come back. *Settings → About* shows how it stands and turns that off.
 
 ## Your data
 
@@ -148,10 +144,9 @@ engine of [AB Download Manager](https://github.com/amir1376/ab-download-manager)
 ([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). The Web Inspector is [WebKit](https://webkit.org)'s
 ([its notices](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). The typeface is Mako iPanema, made from
 [Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), and the icons are
-[Cupertino Icons](https://pub.dev/packages/cupertino_icons). The photographs that tell what is new are from
-[Unsplash](https://unsplash.com/license).
+[Cupertino Icons](https://pub.dev/packages/cupertino_icons). The photographs, here
+and on the page that tells what is new, are from [Unsplash](https://unsplash.com/license).
 
-The picture behind the Start Page above is [Cosmic Cliffs in the Carina Nebula](https://webbtelescope.org/contents/media/images/2022/031/01G77PKB8NKR7S8Z6HBXMYATGJ). Image: NASA, ESA, CSA, STScI.
-The websites in the pictures are made up.
+The websites and extensions in the pictures are made up.
 
 Sonari is an independent project. It is not made by, or connected with, Apple, Google, Microsoft or NASA.
