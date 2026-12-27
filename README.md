@@ -92,7 +92,7 @@ wrong, and it may be slow or close by itself.
 > *More info*, then *Run anyway*. To be sure the file is ours, compare it with the `SHA256SUMS.txt` of its
 > [release](https://github.com/trymakos/sonari/releases/latest).
 
-There is nothing to install in `mako-sonari.exe`, the program alone: put it in a folder you will keep and open it.
+Opening `mako-sonari.exe` on its own offers to install Sonari once (Start menu shortcut and Windows uninstall entry, no extra download or administrator rights), or you can keep using it where it is.
 
 ## Updates
 

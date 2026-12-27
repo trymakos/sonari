@@ -92,7 +92,7 @@ faltar ou aparecer errado, e ele pode ficar lento ou fechar sozinho.
 > *Mais informações* e depois *Executar assim mesmo*. Para ter certeza de que o arquivo é nosso, compare com o
 > `SHA256SUMS.txt` da [versão](https://github.com/trymakos/sonari/releases/latest).
 
-O `mako-sonari.exe` é o programa sozinho, sem instalador: coloque numa pasta que você vai manter e abra.
+Abrir o `mako-sonari.exe` direto oferece instalar o Sonari uma vez (atalho no menu Iniciar e entrada na lista de apps do Windows, sem baixar mais nada e sem administrador), ou você pode continuar usando de onde está.
 
 ## Atualizações
 
