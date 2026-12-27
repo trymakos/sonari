@@ -5714,6 +5714,11 @@ fn pins_after(kept: &[String], known: &[String], now: &[String]) -> Vec<String> 
     pins
 }
 
+/// Whether a new window brings its profile's pinned tabs with it.
+fn opens_with_pins(private: bool, settings: bool, app: bool, moved: bool, popup: bool) -> bool {
+    !(private || settings || app || moved || popup)
+}
+
 /// The layer of `rank` over the pages of `window`; the settings' window, which has none, does without.
 fn layer_of(window: &mut MakoAppWindow, shared: &Rc<together::Shared>, rank: Rank, settings: bool) -> Option<GlassLayer> {
     if settings { None } else { GlassLayer::new(window, shared, rank) }
@@ -5812,8 +5817,12 @@ fn open_window(
         ((!private).then_some(profile.as_str()), site.as_ref().map(|(app, _)| app)),
         &autofill::engine_settings(&prefs.settings, forms_layer.is_some() || own, appearance.interface),
     );
-    // A tab that leaves its window for a new one goes alone.
-    let pinned = if private || own || site.is_some() || !tabs.is_empty() { Vec::new() } else { prefs.pins(&profile).to_vec() };
+    // A tab that leaves its window for a new one, or a popup a page opened, goes alone.
+    let pinned = if opens_with_pins(private, own, site.is_some(), !tabs.is_empty(), popup.is_some()) {
+        prefs.pins(&profile).to_vec()
+    } else {
+        Vec::new()
+    };
     // The last session is told by the windows that were left ([`left`]), not by the settings.
     prefs.session.clear();
     prefs.session_stacks.clear();
@@ -6441,6 +6450,16 @@ mod tests {
         assert_eq!(pins_after(&list("a b"), &[], &list("a")), list("a b"));
         // What it no longer has goes, and only that.
         assert_eq!(pins_after(&list("a b c"), &list("a b"), &list("b")), list("b c"));
+    }
+
+    #[test]
+    fn a_popup_window_opens_without_pinned_tabs() {
+        assert!(opens_with_pins(false, false, false, false, false));
+        assert!(!opens_with_pins(true, false, false, false, false));
+        assert!(!opens_with_pins(false, true, false, false, false));
+        assert!(!opens_with_pins(false, false, true, false, false));
+        assert!(!opens_with_pins(false, false, false, true, false));
+        assert!(!opens_with_pins(false, false, false, false, true));
     }
 
     #[test]
