@@ -2,7 +2,8 @@
 //!
 //! One [`Updater`] serves all the windows. What takes time runs on a thread of its own and rings the
 //! windows as it goes. A release says what is in it, signed ([`Manifest`]); its program is written
-//! beside the one that runs (`mako-sonari.exe.new`) and has to be exactly what was signed.
+//! beside the one that runs (`mako-sonari.exe.new`) and has to be exactly what was signed. It is
+//! not run where it was downloaded: it is tried only once it has the program's own name.
 //!
 //! Windows lets the file of a running program be renamed, not written over: this one steps aside
 //! (`mako-sonari.exe.old`) and the new one takes its name, so that shortcuts, the taskbar and the
@@ -51,7 +52,7 @@ const TRIAL: Option<&str> = option_env!("SONARI_UPDATE_TRIAL");
 const AFTER_ARG: &str = "--after";
 /// The windows of the Sonari before this one open again.
 const REOPEN_ARG: &str = "--reopen";
-/// Only says that it starts: a new version is asked before it takes the old one's place.
+/// Only says that it starts: a new version is asked once it has the old one's place.
 const CHECK_ARG: &str = "--check";
 /// Takes back what Sonari wrote in Windows' registry. Its uninstaller asks for it.
 const UNINSTALL_ARG: &str = "--uninstall";
@@ -292,8 +293,8 @@ impl Updater {
     pub(super) fn put_in_place(&self) {
         if let Some(about) = &self.about {
             let ready = self.told.state().ready.take();
-            if let Some(manifest) = ready {
-                let _ = swap(&about.program, &manifest);
+            if let Err(trouble) = place_ready(about, ready) {
+                capture_log(&format!("update: the ready version was not put in place: {trouble:?}"));
             }
         }
     }
@@ -306,7 +307,7 @@ impl Updater {
             return false;
         };
         let ready = self.told.state().ready.take();
-        let swapped = match ready.map(|manifest| swap(&about.program, &manifest)).transpose() {
+        let swapped = match place_ready(about, ready) {
             Ok(swapped) => swapped,
             Err(trouble) => {
                 self.told.tell(Stage::Failed(trouble));
@@ -341,6 +342,13 @@ impl Updater {
             Ok(settled) => settled,
             Err(error) => return failed(error),
         };
+        if !same_path(&program, &settled) && !(about.starts)(&settled) {
+            home.undo(&program, &settled);
+            let _ = std::fs::remove_file(about.program.waiting());
+            self.told.state().ready = None;
+            self.told.tell(Stage::Failed(Trouble::Untrusted));
+            return failed(io::Error::other("the new program did not start"));
+        }
         if let Err(error) = open_next(&settled, windows) {
             home.undo(&program, &settled);
             return failed(error);
@@ -386,6 +394,11 @@ fn open_next(program: &Path, windows: &Reopen) -> io::Result<()> {
     // SAFETY: Lets the one just started come to the front, as this one may.
     let _ = unsafe { AllowSetForegroundWindow(next.id()) };
     Ok(())
+}
+
+/// Whether two paths name the same place on Windows.
+fn same_path(one: &Path, other: &Path) -> bool {
+    one.as_os_str().to_string_lossy().eq_ignore_ascii_case(&other.as_os_str().to_string_lossy())
 }
 
 /// Wakes the windows after `first` and then `every` so often, for as long as there is an updater.
@@ -444,11 +457,7 @@ fn find(about: &About, told: &Told, bring: bool) -> Found {
 /// Brings the program of `manifest` beside this one. False when it was given up.
 fn fetch(about: &About, told: &Told, manifest: &Manifest) -> Result<bool, Trouble> {
     let part = beside(&about.program.path, ".part");
-    let mut brought = fetch_into(&part, about, told, manifest);
-    // One that Windows does not let start, or that cannot, would leave no Sonari at all.
-    if brought == Ok(true) && !(about.starts)(&part) {
-        brought = Err(Trouble::Untrusted);
-    }
+    let brought = fetch_into(&part, about, told, manifest);
     if brought == Ok(true) && again(|| std::fs::rename(&part, about.program.waiting())).is_err() {
         let _ = std::fs::remove_file(&part);
         return Err(Trouble::Folder);
@@ -457,6 +466,22 @@ fn fetch(about: &About, told: &Told, manifest: &Manifest) -> Result<bool, Troubl
         let _ = std::fs::remove_file(&part);
     }
     brought
+}
+
+/// Puts the version of `ready` in the program's place, when there is one, and tries it there.
+/// A program that does not start is put back as it was, and the new one is removed: nothing that
+/// was downloaded is run before it has the program's own name.
+fn place_ready(about: &About, ready: Option<Manifest>) -> Result<Option<Swapped>, Trouble> {
+    let Some(manifest) = ready else {
+        return Ok(None);
+    };
+    let swapped = swap(&about.program, &manifest)?;
+    if (about.starts)(&about.program.path) {
+        return Ok(Some(swapped));
+    }
+    swapped.undo(&about.program);
+    let _ = std::fs::remove_file(about.program.waiting());
+    Err(Trouble::Untrusted)
 }
 
 fn fetch_into(part: &Path, about: &About, told: &Told, manifest: &Manifest) -> Result<bool, Trouble> {
@@ -497,7 +522,8 @@ fn fetch_into(part: &Path, about: &About, told: &Told, manifest: &Manifest) -> R
     Ok(true)
 }
 
-/// Whether the program at `path` starts, and says so, on this PC.
+/// Whether the program at `path` starts, and says so, on this PC. It is only asked once it has the
+/// program's own name: nothing is run where it was downloaded.
 fn starts(path: &Path) -> bool {
     let Ok(mut trial) = std::process::Command::new(path).arg(CHECK_ARG).spawn() else {
         return false;
@@ -851,6 +877,16 @@ mod tests {
         names
     }
 
+    /// A program that must not be started before it is in its place.
+    fn must_not_run(_: &Path) -> bool {
+        panic!("a downloaded program was started before it took its own name");
+    }
+
+    /// Only the program at its own name may be started.
+    fn starts_in_place(path: &Path) -> bool {
+        path.file_name().and_then(|name| name.to_str()) == Some("mako-sonari.exe")
+    }
+
     #[test]
     fn a_newer_version_is_brought_checked_and_takes_the_old_ones_name() {
         let signer = Signer::new();
@@ -916,16 +952,61 @@ mod tests {
     }
 
     #[test]
-    fn one_that_does_not_start_here_is_not_kept() {
+    fn a_downloaded_program_is_not_run_until_it_takes_the_old_ones_name() {
+        let signer = Signer::new();
+        let release = signer.release("0.2.0", NEW);
+        let folder = folder("not-run");
+        let (port, served) = serve(vec![(LATEST.into(), json(&release)), (PROGRAM.into(), NEW.to_vec())], 2);
+        let about = About { starts: must_not_run, ..about(&folder, port, signer.public) };
+        let version = release.version;
+        assert_eq!(find(&about, &Told::default(), true), (Stage::Ready { version }, Some(release)));
+        served.join().unwrap();
+        assert_eq!(files_in(&folder), ["mako-sonari.exe", "mako-sonari.exe.new"]);
+        assert_eq!(std::fs::read(&about.program.path).unwrap(), OLD, "nothing changes until it is put in place");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn the_new_program_is_started_from_its_own_name() {
+        let signer = Signer::new();
+        let release = signer.release("0.2.0", NEW);
+        let folder = folder("in-place");
+        let about = About { starts: starts_in_place, ..about(&folder, 1, signer.public) };
+        std::fs::write(about.program.waiting(), NEW).unwrap();
+        assert!(place_ready(&about, Some(release)).is_ok());
+        assert_eq!(files_in(&folder), ["mako-sonari.exe", "mako-sonari.exe.old"]);
+        assert_eq!(std::fs::read(&about.program.path).unwrap(), NEW);
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn one_that_does_not_start_in_place_is_put_back() {
         let signer = Signer::new();
         let release = signer.release("0.2.0", NEW);
         let folder = folder("starts");
-        let (port, served) = serve(vec![(LATEST.into(), json(&release)), (PROGRAM.into(), NEW.to_vec())], 2);
         // The words of a test are no program: Windows says no.
-        let about = About { starts, ..about(&folder, port, signer.public) };
-        assert_eq!(find(&about, &Told::default(), true).0, Stage::Failed(Trouble::Untrusted));
-        served.join().unwrap();
+        let about = About { starts, ..about(&folder, 1, signer.public) };
+        std::fs::write(about.program.waiting(), NEW).unwrap();
+        assert_eq!(place_ready(&about, Some(release)).unwrap_err(), Trouble::Untrusted);
         assert_eq!(files_in(&folder), ["mako-sonari.exe"]);
+        assert_eq!(std::fs::read(&about.program.path).unwrap(), OLD);
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn a_restart_does_not_open_a_version_that_did_not_start_in_place() {
+        let signer = Signer::new();
+        let release = signer.release("0.2.0", NEW);
+        let folder = folder("restart");
+        let about = About { starts: |_| false, ..about(&folder, 1, signer.public) };
+        std::fs::write(about.program.waiting(), NEW).unwrap();
+        let updater = Updater { about: Some(Arc::new(about)), ..Updater::default() };
+        updater.told.state().ready = Some(release);
+        assert!(!updater.start_again(&Reopen::default()));
+        assert_eq!(files_in(&folder), ["mako-sonari.exe"]);
+        assert_eq!(std::fs::read(folder.join("mako-sonari.exe")).unwrap(), OLD);
+        assert_eq!(updater.told.state().ready, None);
+        assert_eq!(updater.told.state().look.stage, Stage::Failed(Trouble::Untrusted));
         let _ = std::fs::remove_dir_all(folder);
     }
 
