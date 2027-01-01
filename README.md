@@ -65,11 +65,16 @@ Tabs one under the other, Tab Groups, Favorites, the Reading List and History. I
 
 ### And also
 
-- **A Start Page of your own:** 24 widgets wherever you put them, over your wallpaper or any picture you like.
+- **A Start Page of your own:** 40 widgets wherever you put them, over your wallpaper or any picture you like. Favorites,
+  tasks and the rest go in your order by dragging.
 - **Profiles** for work, school and home, each with its own cookies, history, Favorites and extensions.
 - **Websites as apps:** any site can have a window and an icon of its own, with the same account or another.
 - **Downloads in parts:** files of 10 MB or more come in up to eight pieces at once, on websites that allow it. Pause, close
   Sonari, and resume where it stopped.
+- **Torrents:** magnet links and `.torrent` files, with no other program. You see what is in them and say yes before anything starts.
+- **A toolbar of your own:** drag in what you use, each extension included, and leave out the rest.
+- **Spelling and translation in the right click:** correct a word, or translate only the ones you chose.
+- **Printing** with the pages in sight, and saving them as a PDF.
 - **Picture in Picture:** a right click on a video keeps it in a small window over everything.
 - **Web Inspector:** WebKit's own, with a mode that shows a page at the size of a phone. Turn it on in *Settings → Advanced*.
 - **Reader:** the article alone, without what is around it.
@@ -117,6 +122,7 @@ It is all here, and it is Rust:
 | --- | --- |
 | [`shell/platform-windows/src/sonari`](shell/platform-windows/src/sonari) | The browser: its window, tabs, pages, menus, settings, downloads and ad blocker |
 | [`shell/shell-core/src/sonari`](shell/shell-core/src/sonari) | What it does without Windows: history, favorites, passwords, Tab Groups, Reader |
+| [`shell/sonari-torrents`](shell/sonari-torrents) | Torrents, in a process of their own |
 | [`shell/sonari-bin`](shell/sonari-bin) | The program |
 | [`installer`](installer), [`scripts`](scripts) | The installer, and how a version is packed and signed |
 
@@ -141,7 +147,8 @@ Ads and trackers are recognized with [EasyList and EasyPrivacy](https://easylist
 [AdGuard Spanish/Portuguese filter](https://github.com/AdguardTeam/AdguardFilters). The downloads in parts follow the
 engine of [AB Download Manager](https://github.com/amir1376/ab-download-manager), written anew in Rust. Pages are translated with
 [the translator of Firefox](https://github.com/mozilla/translations), by Mozilla and the Bergamot Project
-([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). The Web Inspector is [WebKit](https://webkit.org)'s
+([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). Torrents come with [librqbit](https://github.com/ikatson/rqbit), by Igor Katson and its
+contributors ([Apache 2.0](https://github.com/ikatson/rqbit/blob/main/LICENSE)). The Web Inspector is [WebKit](https://webkit.org)'s
 ([its notices](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). The typeface is Mako iPanema, made from
 [Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), and the icons are
 [Cupertino Icons](https://pub.dev/packages/cupertino_icons). The photographs, here

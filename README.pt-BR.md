@@ -65,11 +65,16 @@ As abas uma embaixo da outra, Grupos de Abas, Favoritos, Lista de Leitura e Hist
 
 ### E também
 
-- **Uma Página Inicial só sua:** 24 widgets onde você quiser, sobre o seu papel de parede ou a imagem que preferir.
+- **Uma Página Inicial só sua:** 40 widgets onde você quiser, sobre o seu papel de parede ou a imagem que preferir.
+  Favoritos, tarefas e o resto ficam na sua ordem: é só arrastar.
 - **Perfis** para o trabalho, a escola e a casa, cada um com seus próprios cookies, histórico, Favoritos e extensões.
 - **Sites como apps:** qualquer site pode ter janela e ícone próprios, com a mesma conta ou com outra.
 - **Downloads em partes:** arquivos de 10 MB ou mais chegam em até oito partes ao mesmo tempo, nos sites que permitem. Dá
   para pausar, fechar o Sonari e retomar de onde parou.
+- **Torrents:** links magnet e arquivos `.torrent`, sem outro programa. Você vê o que tem dentro e diz sim antes de qualquer coisa começar.
+- **Uma barra do seu jeito:** arraste para ela o que você usa, até cada extensão, e deixe o resto de fora.
+- **Correção e tradução no botão direito:** corrija uma palavra, ou traduza só as que escolher.
+- **Impressão** com as páginas à vista, e salvar em PDF.
 - **Picture in Picture:** o botão direito num vídeo o deixa numa janelinha por cima de tudo.
 - **Inspetor Web:** o do WebKit, com um modo que mostra a página no tamanho de um celular. Ligue em *Ajustes → Avançado*.
 - **Leitor:** só o artigo, sem o que fica em volta.
@@ -117,6 +122,7 @@ Está todo aqui, em Rust:
 | --- | --- |
 | [`shell/platform-windows/src/sonari`](shell/platform-windows/src/sonari) | O navegador: janela, abas, páginas, menus, ajustes, downloads e bloqueador de anúncios |
 | [`shell/shell-core/src/sonari`](shell/shell-core/src/sonari) | O que não depende do Windows: histórico, favoritos, senhas, Grupos de Abas, Leitor |
+| [`shell/sonari-torrents`](shell/sonari-torrents) | Os torrents, em um processo só deles |
 | [`shell/sonari-bin`](shell/sonari-bin) | O programa |
 | [`installer`](installer), [`scripts`](scripts) | O instalador, e como uma versão é montada e assinada |
 
@@ -141,7 +147,8 @@ Anúncios e rastreadores são reconhecidos com a [EasyList e a EasyPrivacy](http
 [filtro espanhol/português do AdGuard](https://github.com/AdguardTeam/AdguardFilters). Os downloads em partes seguem o
 motor do [AB Download Manager](https://github.com/amir1376/ab-download-manager), reescrito em Rust. As páginas são traduzidas com
 [o tradutor do Firefox](https://github.com/mozilla/translations), da Mozilla e do Projeto Bergamot
-([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). O Inspetor Web é o do [WebKit](https://webkit.org)
+([MPL 2.0](https://www.mozilla.org/MPL/2.0/)). Os torrents vêm com o [librqbit](https://github.com/ikatson/rqbit), de Igor Katson e
+colaboradores ([Apache 2.0](https://github.com/ikatson/rqbit/blob/main/LICENSE)). O Inspetor Web é o do [WebKit](https://webkit.org)
 ([avisos dele](shell/platform-windows/src/sonari/inspector/NOTICES.txt)). A letra é a Mako iPanema, feita a partir da
 [Inter](https://github.com/rsms/inter) ([OFL 1.1](https://openfontlicense.org)), e os ícones são os
 [Cupertino Icons](https://pub.dev/packages/cupertino_icons). As fotografias daqui

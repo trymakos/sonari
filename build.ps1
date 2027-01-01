@@ -29,7 +29,7 @@ git -C $mako -c advice.detachedHead=false checkout --quiet --force $commit
 if ($LASTEXITCODE) { throw "Mako could not be checked out." }
 
 # This repository's code takes the place of the one there.
-foreach ($folder in "shell/platform-windows/src/sonari", "shell/shell-core/src/sonari", "shell/sonari-bin") {
+foreach ($folder in "shell/platform-windows/src/sonari", "shell/shell-core/src/sonari", "shell/sonari-bin", "shell/sonari-torrents") {
     robocopy (Join-Path $PSScriptRoot $folder) (Join-Path $mako $folder) /MIR /NJH /NJS /NDL /NFL /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "$folder could not be copied." }
 }
