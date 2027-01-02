@@ -6,6 +6,9 @@ name: Release
 #
 # Needs the secret SONARI_UPDATE_KEY, the private half of the key that scripts/sonari-update-key.ps1
 # of Mako makes.
+# Optionally, the secrets SONARI_SIGN_PFX_BASE64 and SONARI_SIGN_PFX_PASSWORD turn on Authenticode
+# signing of the program and the installer. Once they are set, the release fails if the files are
+# not signed.
 on:
   workflow_dispatch:
     inputs:
@@ -60,7 +63,30 @@ jobs:
         env:
           # Only this step has it.
           SONARI_UPDATE_KEY: ${{ secrets.SONARI_UPDATE_KEY }}
+          # Optional Authenticode: both must be set.
+          SONARI_SIGN_PFX_BASE64: ${{ secrets.SONARI_SIGN_PFX_BASE64 }}
+          SONARI_SIGN_PFX_PASSWORD: ${{ secrets.SONARI_SIGN_PFX_PASSWORD }}
+          SONARI_SIGN_TIMESTAMP_URL: ${{ vars.SONARI_SIGN_TIMESTAMP_URL }}
         run: ./scripts/package-sonari.ps1 -Version $env:VERSION -Commit $env:MAKO_COMMIT -Program target/release/mako-sonari.exe -OutputDir out
+
+      - name: Check the Authenticode signatures
+        shell: pwsh
+        env:
+          SIGN_PFX: ${{ secrets.SONARI_SIGN_PFX_BASE64 != '' }}
+          SIGN_PASSWORD: ${{ secrets.SONARI_SIGN_PFX_PASSWORD != '' }}
+        run: |
+          if ($env:SIGN_PFX -ne $env:SIGN_PASSWORD) { throw "Set both SONARI_SIGN_PFX_BASE64 and SONARI_SIGN_PFX_PASSWORD, or neither." }
+          if ($env:SIGN_PFX -ne "true") {
+            Write-Host "Authenticode is not configured: this release is unsigned."
+            exit 0
+          }
+          foreach ($name in "mako-sonari.exe", "Sonari-Setup.exe") {
+            $path = "out/sonari-$env:VERSION/$name"
+            $signature = Get-AuthenticodeSignature -LiteralPath $path
+            if ("$($signature.Status)" -in "NotSigned", "HashMismatch") { throw "$name is not Authenticode-signed." }
+            if ("$($signature.Status)" -ne "Valid") { throw "$name's Authenticode signature is not trusted: $($signature.Status) $($signature.StatusMessage)" }
+            Write-Host "Signed: $name - $($signature.SignerCertificate.Subject)"
+          }
 
       - name: Draft the release
         shell: pwsh

@@ -16,6 +16,14 @@
     The private half of the key (`scripts/sonari-update-key.ps1`) is read from the environment
     variable SONARI_UPDATE_KEY, and never written anywhere.
 
+    Authenticode signing is optional. With SONARI_SIGN_PFX (a .pfx file) or SONARI_SIGN_PFX_BASE64
+    (the same, base64-encoded) and SONARI_SIGN_PFX_PASSWORD set, the program and the installer are
+    signed with SHA-256 and a timestamp before the checksums and update manifest are made.
+    SONARI_SIGN_TIMESTAMP_URL changes the timestamp service; SONARI_SIGNTOOL changes which
+    signtool.exe is used. Nothing is signed when those variables are not set.
+
+    For a release, set the GitHub secrets SONARI_SIGN_PFX_BASE64 and SONARI_SIGN_PFX_PASSWORD.
+
 .EXAMPLE
     $env:SONARI_UPDATE_KEY = Get-Content "$env:USERPROFILE\sonari-update-key.txt"; .\scripts\package-sonari.ps1
 
@@ -106,6 +114,42 @@ function New-SidePicture([string]$Icon, [string]$Path) {
     }
 }
 
+# `signtool.exe`, from PATH, SONARI_SIGNTOOL, or the newest Windows SDK installed.
+function Find-SignTool {
+    if ($env:SONARI_SIGNTOOL) {
+        if (-not (Test-Path -LiteralPath $env:SONARI_SIGNTOOL)) { throw "SONARI_SIGNTOOL is not a file: $env:SONARI_SIGNTOOL" }
+        return (Resolve-Path -LiteralPath $env:SONARI_SIGNTOOL).Path
+    }
+    $found = Get-Command signtool.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+    if ($found) { return $found }
+    foreach ($root in @("${env:ProgramFiles(x86)}\Windows Kits\10\bin", "${env:ProgramFiles}\Windows Kits\10\bin")) {
+        if (-not (Test-Path -LiteralPath $root)) { continue }
+        foreach ($version in (Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) {
+            $candidate = Join-Path $version.FullName "x64\signtool.exe"
+            if (Test-Path -LiteralPath $candidate) { return $candidate }
+        }
+    }
+    throw "signtool.exe was not found. Install the Windows SDK or set SONARI_SIGNTOOL to its path."
+}
+
+# Authenticode-signs `Path` with the PFX and checks that the signature is there. A certificate
+# chain this PC does not trust (a test certificate, or a new CA) is a warning here; a release's
+# signature is checked again by the release workflow.
+function Sign-Authenticode([string]$Path, [string]$SignTool, [string]$Pfx, [string]$Password, [string]$TimestampUrl) {
+    & $SignTool sign /fd SHA256 /td SHA256 /tr $TimestampUrl /f $Pfx /p $Password $Path
+    if ($LASTEXITCODE) { throw "signtool could not sign $Path ($LASTEXITCODE)" }
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    if (-not $signature.SignerCertificate -or "$($signature.Status)" -in "NotSigned", "HashMismatch") {
+        throw "$Path has no usable Authenticode signature ($($signature.Status))."
+    }
+    if ($signature.Status -ne "Valid") {
+        Write-Warning "$Path is signed, but its certificate chain is not trusted on this PC: $($signature.Status). $($signature.StatusMessage)"
+    }
+    Write-Host "Authenticode signed: $Path ($($signature.Status))"
+}
+
+$signPfx = ""
+$signPfxTemporary = $false
 Push-Location $repo
 try {
     $manifest = Get-Content "shell\sonari-bin\Cargo.toml" -Raw
@@ -136,6 +180,32 @@ try {
         if (-not $MakeNsis) { throw "NSIS 3 is not installed (https://nsis.sourceforge.io)." }
     }
 
+    # Authenticode: all of it is checked before the long part, and nothing is signed when no
+    # certificate is configured.
+    $signTool = ""
+    $signPassword = $env:SONARI_SIGN_PFX_PASSWORD
+    $signPfxFile = $env:SONARI_SIGN_PFX
+    $signBase64 = $env:SONARI_SIGN_PFX_BASE64
+    $signTimestamp = if ($env:SONARI_SIGN_TIMESTAMP_URL) { $env:SONARI_SIGN_TIMESTAMP_URL.Trim() } else { "" }
+    if (-not $signTimestamp) { $signTimestamp = "http://timestamp.digicert.com" }
+    if ($signPfxFile -and $signBase64) { throw "Set only one of SONARI_SIGN_PFX and SONARI_SIGN_PFX_BASE64." }
+    if ($signPfxFile -or $signBase64) {
+        if (-not $signPassword) { throw "SONARI_SIGN_PFX_PASSWORD is empty: the signing certificate needs its password." }
+        $signTool = Find-SignTool
+        if ($signPfxFile) {
+            $signPfx = (Resolve-Path -LiteralPath $signPfxFile).Path
+        } else {
+            $signPfx = Join-Path ([System.IO.Path]::GetTempPath()) ("sonari-sign-{0}.pfx" -f [guid]::NewGuid().ToString("N"))
+            try {
+                [System.IO.File]::WriteAllBytes($signPfx, [Convert]::FromBase64String($signBase64))
+            } catch {
+                Remove-Item -LiteralPath $signPfx -Force -ErrorAction SilentlyContinue
+                throw "SONARI_SIGN_PFX_BASE64 is not a base64-encoded PFX."
+            }
+            $signPfxTemporary = $true
+        }
+    }
+
     if (-not $Program) {
         $flags, $trial = $env:RUSTFLAGS, $env:SONARI_UPDATE_TRIAL
         try {
@@ -153,6 +223,9 @@ try {
     }
     $built = (Get-Item $Program).VersionInfo.FileVersion
     if ($built -ne $here) { throw "$Program is version $built, not $here." }
+    if ($signPfx) {
+        Sign-Authenticode -Path $Program -SignTool $signTool -Pfx $signPfx -Password $signPassword -TimestampUrl $signTimestamp
+    }
 
     $out = Join-Path ($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)) "sonari-$here"
     $stage = Join-Path $out "stage"
@@ -196,6 +269,9 @@ try {
     & $MakeNsis /V2 /INPUTCHARSET UTF8 "/DVERSION=$here" "/DNAME=$Name" "/DSTAGE=$stage" "/DICON=$icon" "/DSIDE=$side" "/DOUT=$setup" (Join-Path $repo "installer\sonari.nsi")
     if ($LASTEXITCODE) { throw "makensis failed ($LASTEXITCODE)" }
     Remove-Item $side
+    if ($signPfx) {
+        Sign-Authenticode -Path $setup -SignTool $signTool -Pfx $signPfx -Password $signPassword -TimestampUrl $signTimestamp
+    }
 
     $alone = Join-Path $out "mako-sonari.exe"
     Move-Item (Join-Path $stage "mako-sonari.exe") $alone -Force
@@ -229,4 +305,7 @@ try {
     Write-Host "In $out"
 } finally {
     Pop-Location
+    if ($signPfxTemporary -and $signPfx) {
+        Remove-Item -LiteralPath $signPfx -Force -ErrorAction SilentlyContinue
+    }
 }
